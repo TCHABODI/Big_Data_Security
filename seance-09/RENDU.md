@@ -1,13 +1,17 @@
 # Rendu — Séance 9
 
-**Nom et prénom :** <Votre nom complet>
-**Identifiant GitHub :** <votre-username>
-**Date de soumission :** <JJ/MM/AAAA>
+**Nom et prénom :** TCHABODI Sadikou
+**Identifiant GitHub :** TCHABODI
+**Date de soumission :** 09/07/2026
 
 ## Résumé de la séance
 
-<2-4 lignes : stack Prometheus/Grafana déployée, exportateur de fraîcheur Anfa
-instrumenté, dashboard construit, alerte configurée et déclenchée sur panne simulée.>
+Stack Prometheus/Grafana déployée via Docker Compose avec un exportateur métier
+custom mesurant la fraîcheur des données Anfa. Les 4 cibles ont été vérifiées
+dans Prometheus, le dashboard "Node Exporter Full" importé dans Grafana, et une
+alerte configurée sur la métrique `time() - anfa_dernier_traitement_timestamp`.
+La simulation d'une panne silencieuse (fichier sentinelle) a déclenché l'alerte
+en moins de 70 secondes.
 
 ## Étapes principales
 
@@ -31,10 +35,17 @@ instrumenté, dashboard construit, alerte configurée et déclenchée sur panne 
 
 ## Réflexion personnelle
 
-<3-5 lignes : en quoi cette séance répond-elle directement à la situation-problème
-d'Awa dans le CM ? Qu'est-ce que la métrique de fraîcheur vous a permis de voir que
-les autres métriques (CPU, RAM, statut des conteneurs) ne montraient pas ?>
+Cette séance répond directement à la situation d'Awa : son pipeline était en panne
+silencieuse — les conteneurs tournaient, le CPU et la RAM semblaient normaux, mais
+aucun traitement ne réussissait. La métrique de fraîcheur (`time() - dernier_succès`)
+est la seule qui aurait détecté ce problème, car elle mesure le résultat métier et
+non l'état technique de l'infrastructure. Sans cette métrique, Awa ne pouvait voir
+la panne qu'en inspectant manuellement les données. Avec l'alerte configurée à 60s,
+elle aurait été notifiée automatiquement en moins d'une minute.
 
 ## Difficultés rencontrées
 
-<Aucune | Décrivez brièvement.>
+Grafana 13 exige un contact point lors de la création d'une alerte ; le contact point
+`empty` (fourni par défaut) a été utilisé pour la démonstration. L'intervalle
+d'évaluation du groupe a dû être fixé à 10s (au lieu du défaut 10m) pour observer
+le déclenchement en temps raisonnable.
