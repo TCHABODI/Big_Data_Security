@@ -118,8 +118,14 @@ services:
     environment:
       MINIO_ROOT_USER: anfa-admin
       MINIO_ROOT_PASSWORD: anfa-password-2026
+      MINIO_SERVER_URL: "https://minio:9000"
+      MINIO_IDENTITY_OPENID_CONFIG_URL: "http://keycloak:8080/realms/bigdata-securite/.well-known/openid-configuration"
+      MINIO_IDENTITY_OPENID_CLIENT_ID: "minio-client"
+      MINIO_IDENTITY_OPENID_CLIENT_SECRET: "NJtUnkzoL5qPu4BidWm4a4udIZZ3R1Z5"
+      MINIO_IDENTITY_OPENID_SCOPES: "openid"
     volumes:
       - minio-data:/data
+      - ./certs:/root/.minio/certs:ro
     command: server /data --console-address ":9001"
 
   # ──────────────────────────────────────────────────────
@@ -156,6 +162,20 @@ services:
       - ./jobs:/opt/jobs
     command: >
       /opt/spark/sbin/start-worker.sh spark://spark-master:7077
+
+  # ──────────────────────────────────────────────────────
+  # Keycloak : fournisseur d'identité OIDC pour MinIO
+  # ──────────────────────────────────────────────────────
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.6
+    container_name: anfa-keycloak
+    restart: unless-stopped
+    command: start-dev
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin_demo_non_secure
+    ports:
+      - "8080:8080"
 
 volumes:
   minio-data:
